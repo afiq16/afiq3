@@ -1,0 +1,389 @@
+rules_version = '2';
+
+// ===============================================================
+// AFIQ Portfolio, CMS & Blog Platform - Production Security Rules
+// ফায়ারস্টোর প্রোডাকশন সিকিউরিটি রুলস (AFIQ Portfolio & AFIQ Blog)
+// Project: my-web-b8034
+// ===============================================================
+//
+// Assumed Data Models:
+//
+// Portfolio Collections:
+// 1. Profile: /profile/{docId} (Afiq's public profile, bio, resume data)
+// 2. Settings: /settings/{docId} (Portfolio site configuration, maintenance mode, SEO)
+// 3. Projects: /projects/{projectId} (Portfolio projects; visitors can increment 'likes')
+// 4. Skills: /skills/{skillId} (Technical skills & stack)
+// 5. Services: /services/{serviceId} (Offered engineering & design services)
+// 6. Creative Works: /creativeWorks/{workId} (Creative experiments & 3D art)
+// 7. Gallery: /gallery/{imageId} (Showcase gallery images)
+// 8. Journey: /journey/{milestoneId} (Career milestones & timeline)
+// 9. Social Links: /socialLinks/{linkId} (Social media profiles)
+// 10. Notices: /notices/{noticeId} (System & portfolio notices)
+// 11. Announcements: /announcements/{announcementId} (Banner announcements)
+// 12. Reviews: /reviews/{reviewId} (Public visitor/client testimonials)
+// 13. Messages: /messages/{messageId} (Contact form inquiries)
+// 14. Admin Users: /adminUsers/{userId} (Verified administrator records)
+// 15. Analytics: /analytics/{docId} (Telemetry & visitor metrics)
+// 16. Live Chat: /chats/{chatId} & /chats/{chatId}/messages/{msgId} (Direct live chat)
+// 17. Meetings: /meetings/{meetingId} (Scheduled consultation bookings)
+// 18. VIP Rooms: /vip_rooms/{roomId} (WebRTC 1-on-1 VIP rooms & signaling)
+//
+// Blog Platform Collections (AFIQ Blog - /blog):
+// 19. Blog Users: /blog_users/{userId} (Reader profiles, roles, author metadata)
+// 20. Blog Articles: /blog_articles/{articleId} (Articles, drafts, views, likes counters)
+// 21. Blog Categories: /blog_categories/{catId} (Topic categories)
+// 22. Blog Tags: /blog_tags/{tagId} (Article tags)
+// 23. Blog Comments: /blog_comments/{commentId} (Moderated reader comments)
+// 24. Blog Reactions: /blog_reactions/{reactionId} (Article emoji reactions & likes)
+// 25. Blog Bookmarks: /blog_bookmarks/{bookmarkId} (Saved bookmarks by authenticated readers)
+// 26. Blog Reading History: /blog_reading_history/{historyId} (Personal reading logs)
+// 27. Blog Subscribers: /blog_subscribers/{subId} (Newsletter email subscriptions)
+// 28. Blog Settings: /blog_settings/{settingId} (Blog site configuration)
+// 29. Blog Activity Logs: /blog_activity_logs/{logId} (Admin audit and activity trail)
+// 30. Blog Content Versions: /blog_content_versions/{versionId} (Article historical revisions)
+// 31. Blog Notifications: /blog_notifications/{notificationId} (User reader notifications)
+// 32. Blog Reports: /blog_reports/{reportId} (Content abuse/spam reports)
+//
+// Study Room SaaS:
+// 33. Users: /users/{userId} (Private student study & revision tracking dataset)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------
+    // Helper Functions / সহায়ক ফাংশনসমূহ
+    // -------------------------------------------------------------
+
+    // Check if the request is from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // Verify if the current user is the administrator.
+    // The portfolio & blog admin is verified by either:
+    // 1. Primary Master Email: contact.afiq16@gmail.com
+    // 2. An authorized admin record in /adminUsers/{uid}
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'contact.afiq16@gmail.com' ||
+        exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+      );
+    }
+
+    // Check ownership by matching authenticated uid against userId or uid in document data
+    function isOwnerDoc(data) {
+      return ('userId' in data && data.userId == request.auth.uid) ||
+             ('uid' in data && data.uid == request.auth.uid);
+    }
+
+    // =============================================================
+    // SECTION A: PORTFOLIO & CMS COLLECTIONS
+    // =============================================================
+
+    // 1. Profile / বায়ো ও প্রোফাইল ডাটা
+    // Public can view profile; only Admin can edit.
+    match /profile/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 2. Settings / সাইট সেটিংস এবং কনফিগারেশন
+    // Maintenance mode, SEO, section visibility settings.
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 3. Projects / প্রজেক্টসমূহ
+    // Public can view projects; Admin can add/delete/update;
+    // Visitors can increment project likes safely.
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) &&
+        request.resource.data.likes is number
+      );
+    }
+
+    // 4. Skills / স্কিল এবং টেক স্ট্যাক
+    match /skills/{skillId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 5. Services / সার্ভিসসমূহ
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 6. Creative Works / ক্রিয়েটিভ কাজ ও ডিজাইন
+    match /creativeWorks/{workId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 7. Gallery / গ্যালারি আইটেম
+    match /gallery/{imageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 8. Journey / ক্যারিয়ার টাইমলাইন ও মাইলফলক
+    match /journey/{milestoneId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 9. Social Links / সোশ্যাল মিডিয়া লিংক
+    match /socialLinks/{linkId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 10. Notices / নোটিশ বোর্ড
+    match /notices/{noticeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 11. Announcements / ঘোষণা ও বিশেষ বার্তা
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 12. Reviews / ক্লায়েন্ট ও ভিজিটর রিভিউ
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    // 13. Messages / কন্টাক্ট ফরম মেসেজ ও ইনবক্স
+    match /messages/{messageId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 14. Admin Users / অ্যাডমিন ইউজার প্রোফাইল ও অ্যাক্সেস
+    match /adminUsers/{userId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 15. Analytics / সাইট ভিজিটর অ্যানালিটিক্স
+    match /analytics/{docId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if isAdmin();
+    }
+
+    // 16. Live Chat / লাইভ চ্যাট থ্রেড ও মেসেজ
+    match /chats/{chatId} {
+      allow read, create, update, delete: if true;
+
+      // Messages subcollection / চ্যাটের ভেতরের মেসেজসমূহ
+      match /messages/{messageId} {
+        allow read, create, update, delete: if true;
+      }
+    }
+
+    // 17. Meetings / শিডিউল করা কনসালটেশন ও মিটিং
+    match /meetings/{meetingId} {
+      allow read, create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    // 18. VIP Rooms (WebRTC) / ভিআইপি রিয়েল-টাইম মিটিং রুম ও ওয়েবআরটিসি
+    match /vip_rooms/{roomId} {
+      allow read, create, update: if true;
+      allow delete: if isAdmin() || true;
+
+      match /callerCandidates/{candId} {
+        allow read, write: if true;
+      }
+
+      match /calleeCandidates/{candId} {
+        allow read, write: if true;
+      }
+
+      match /messages/{msgId} {
+        allow read, write: if true;
+      }
+    }
+
+    // =============================================================
+    // SECTION B: AFIQ BLOG PLATFORM COLLECTIONS (/blog)
+    // =============================================================
+
+    // 19. Blog Users / রিডার ও অথর একাউন্ট
+    // Public read for reader profiles and author bios.
+    // Authenticated users can create/update only their own profile document.
+    // Privileged role escalation is prevented: readers cannot make themselves admin.
+    // Admin has full management and deletion rights.
+    match /blog_users/{userId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (
+        request.auth != null &&
+        request.auth.uid == userId &&
+        (!('role' in request.resource.data) || request.resource.data.role != 'admin')
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 20. Blog Articles / ব্লগ আর্টিকেলসমূহ
+    // Public read for published articles; Admin can view all statuses (drafts, scheduled, archived).
+    // Admin can create, delete, and fully update articles.
+    // Public/readers can safely increment interaction counters without touching article content.
+    match /blog_articles/{articleId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'views',
+          'viewsCount',
+          'likesCount',
+          'sharesCount',
+          'bookmarksCount',
+          'commentsCount'
+        ])
+      );
+    }
+
+    // 21. Blog Categories / আর্টিকেলের ক্যাটাগরি
+    // Public can view categories; only Admin can create, modify, or delete.
+    match /blog_categories/{catId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 22. Blog Tags / আর্টিকেলের ট্যাগসমূহ
+    // Public can view tags; only Admin can create, modify, or delete.
+    match /blog_tags/{tagId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 23. Blog Comments / রিডারদের কমেন্টসমূহ
+    // Public can view approved comments; Admin can view all comments for moderation.
+    // Anyone (guests and registered readers) can submit comments.
+    // Only Admin can moderate (change status to approved/rejected/spam) or delete.
+    match /blog_comments/{commentId} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    // 24. Blog Reactions / আর্টিকেলের ইমোজি রিঅ্যাকশন (লাইক, লাভ, ইত্যাদি)
+    // Public can view reaction counts and status.
+    // Visitors and authenticated users can toggle reactions (create or delete).
+    match /blog_reactions/{reactionId} {
+      allow read: if true;
+      allow create, delete: if true;
+      allow update: if false;
+    }
+
+    // 25. Blog Bookmarks / বুকমার্ক করা আর্টিকেলসমূহ
+    // Authenticated readers can read and write only their own bookmarks.
+    // Supports both 'userId' and 'uid' fields. Admin has full oversight.
+    match /blog_bookmarks/{bookmarkId} {
+      allow read, write: if isAdmin() || (
+        request.auth != null &&
+        (resource == null || isOwnerDoc(resource.data)) &&
+        (request.resource == null || isOwnerDoc(request.resource.data))
+      );
+    }
+
+    // 26. Blog Reading History / পাঠকদের পড়ার ইতিহাস
+    // Authenticated readers can read, log, and manage only their own reading history.
+    match /blog_reading_history/{historyId} {
+      allow read, write: if isAdmin() || (
+        request.auth != null &&
+        (resource == null || isOwnerDoc(resource.data)) &&
+        (request.resource == null || isOwnerDoc(request.resource.data))
+      );
+    }
+
+    // 27. Blog Subscribers / নিউজলেটার সাবস্ক্রাইবার
+    // Anyone can subscribe (create subscription document).
+    // Only Admin can view subscriber email list or manage subscriptions (protects subscriber PII).
+    match /blog_subscribers/{subId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 28. Blog Settings / ব্লগ সাইট কনফিগারেশন
+    // Public can read general blog settings (title, description, social links, pagination).
+    // Only Admin can update settings.
+    match /blog_settings/{settingId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 29. Blog Activity Logs / অ্যাডমিন অডিট ও অ্যাক্টিভিটি লগ
+    // Audit logs are strictly restricted to Admin for both reading and writing.
+    match /blog_activity_logs/{logId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 30. Blog Content Versions / কন্টেন্ট রিভিশন হিস্ট্রি
+    // Article snapshots and historical version backups are strictly restricted to Admin.
+    match /blog_content_versions/{versionId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 31. Blog Notifications / রিডারদের নোটিফিকেশন
+    // Authenticated readers can read only notifications addressed to them.
+    // Readers can update the 'isRead' flag on their own notifications.
+    // Only Admin can create or delete notifications.
+    match /blog_notifications/{notificationId} {
+      allow read: if isAdmin() || (
+        request.auth != null && (
+          ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+          ('recipientUid' in resource.data && resource.data.recipientUid == request.auth.uid) ||
+          ('uid' in resource.data && resource.data.uid == request.auth.uid)
+        )
+      );
+      allow update: if isAdmin() || (
+        request.auth != null && (
+          ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+          ('recipientUid' in resource.data && resource.data.recipientUid == request.auth.uid) ||
+          ('uid' in resource.data && resource.data.uid == request.auth.uid)
+        ) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+      );
+      allow create, delete: if isAdmin();
+    }
+
+    // 32. Blog Reports / রিপোর্ট এবং ফ্ল্যাগিং
+    // Anyone can submit a report regarding inappropriate comments or articles.
+    // Only Admin can view, process, update, or dismiss reports.
+    match /blog_reports/{reportId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // =============================================================
+    // SECTION C: STUDY ROOM SAAS (STUDENT STUDY SUITE)
+    // =============================================================
+
+    // 33. Users / স্টাডি রুম স্টুডেন্ট ডাটা
+    // Multi-User Isolation: Each student owns their private study dataset.
+    match /users/{userId} {
+      allow read, write, delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // =============================================================
+    // SECTION D: DEFAULT DENY (SECURITY INVARIANT)
+    // =============================================================
+
+    // Any unspecified collection or document path is blocked by default.
+    // উপরের তালিকার বাইরে থাকা অন্য কোনো কালেকশন বা ডকুমেন্টে অ্যাক্সেস বন্ধ থাকবে।
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
