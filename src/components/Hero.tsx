@@ -65,7 +65,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, onOpenResume, onOpenDigital
     <section
       id="hero"
       aria-label="Hero Section"
-      className="relative min-h-screen w-full flex flex-col items-center justify-between pt-16 sm:pt-20 pb-20 sm:pb-6 px-4 sm:px-6 overflow-hidden"
+      className="relative min-h-screen w-full flex flex-col items-center justify-between pt-6 sm:pt-20 pb-20 sm:pb-6 px-4 sm:px-6 overflow-hidden"
     >
       {/* 3D Background Scene Canvas */}
       <div className="absolute inset-0 z-0 pointer-events-auto">

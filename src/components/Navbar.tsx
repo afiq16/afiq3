@@ -112,9 +112,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         />
       </div>
 
-      {/* Floating Glass Navbar */}
+      {/* Floating Glass Navbar (Hidden on mobile phones, bottom dock handles navigation) */}
       <header
-        className="fixed top-2.5 sm:top-4 left-0 right-0 z-40 transition-all duration-500 flex justify-center px-2.5 sm:px-4 md:px-6 w-full max-w-full overflow-x-hidden"
+        className="hidden md:flex fixed top-4 left-0 right-0 z-40 transition-all duration-500 justify-center px-4 md:px-6 w-full max-w-full overflow-x-hidden"
       >
         <div
           className={`w-full max-w-6xl mx-auto rounded-2xl transition-all duration-300 flex items-center justify-between px-3 sm:px-6 py-2 sm:py-2.5 ${
