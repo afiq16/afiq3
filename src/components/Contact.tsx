@@ -340,10 +340,10 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks, onOpenPr
                 className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-violet-600/20 to-fuchsia-600/20 hover:from-violet-600/30 hover:to-fuchsia-600/30 border border-violet-500/40 text-violet-200 transition-all group cursor-pointer shadow-[0_0_20px_rgba(139,92,246,0.15)]"
               >
                 <div className="flex items-center gap-2">
-                  <Video className="w-4 h-4 text-violet-400 animate-pulse" />
-                  <span className="font-mono text-xs font-semibold">Join Personal VIP Meet</span>
+                  <Video className="w-4 h-4 text-violet-400 animate-pulse shrink-0" />
+                  <span className="font-mono text-xs font-semibold"><span className="hidden sm:inline">Join Personal </span>VIP Meet</span>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/30 text-violet-300 border border-violet-400/40 group-hover:scale-105 transition-transform">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/30 text-violet-300 border border-violet-400/40 group-hover:scale-105 transition-transform shrink-0">
                   Enter Portal &rarr;
                 </span>
               </button>

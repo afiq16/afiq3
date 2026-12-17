@@ -40,7 +40,7 @@ export const BackToTop: React.FC = () => {
 
   return (
     <div
-      className={`fixed bottom-20 sm:bottom-22 right-4 sm:right-6 z-40 transition-all duration-500 ease-out ${
+      className={`hidden sm:block fixed bottom-22 right-6 z-40 transition-all duration-500 ease-out ${
         isVisible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-8 pointer-events-none'

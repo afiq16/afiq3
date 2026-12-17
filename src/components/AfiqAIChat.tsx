@@ -675,7 +675,7 @@ export const AfiqAIChat: React.FC = () => {
   }
 
   return (
-    <aside aria-label="Afiq Live Chat & Smart Assistant" className="fixed bottom-5 sm:bottom-6 right-4 sm:right-6 z-40">
+    <aside aria-label="Afiq Live Chat & Smart Assistant" className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40">
       {/* Floating Trigger Capsule */}
       {!isOpen && (
         <button

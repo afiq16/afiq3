@@ -24,6 +24,7 @@ import { Footer } from './components/Footer'
 import { TerminalModal } from './components/Terminal'
 import { AfiqAIChat } from './components/AfiqAIChat'
 import { BackToTop } from './components/BackToTop'
+import { MobileBottomNav } from './components/MobileBottomNav'
 import { VisitorPreferencesModal } from './components/VisitorPreferencesModal'
 import { PrivacyPolicyModal } from './components/PrivacyPolicyModal'
 import { StandaloneHubPage, type StandaloneHubType } from './components/StandaloneHubPage'
@@ -562,6 +563,9 @@ function MainPortfolio() {
 
       {/* Floating Back to Top Indicator with Circular Progress Ring */}
       <BackToTop />
+
+      {/* Floating Mobile Bottom Navigation Dock */}
+      <MobileBottomNav />
 
       {/* Visitor Preferences Modal (Cursor, Motion, Audio) */}
       <VisitorPreferencesModal

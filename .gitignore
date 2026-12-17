@@ -26,3 +26,14 @@ dist-ssr
 *.sln
 *.sw?
 
+# Temporary audit & video builds
+capture_*.js
+capture_*.cjs
+reel_assets/
+mobile_audit/
+reel-video/
+public/mobile_audit/
+public/reel_assets/
+public/reel_raw.webm
+
+
